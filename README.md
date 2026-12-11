@@ -26,3 +26,20 @@ Poți adăuga opțiunea `--step 1` pentru viraje mai lente sau `--step 3` pentru
 Pornește aceeași aplicație, intră pe server, orientează-te spre o porțiune liberă și ține apăsat Mouse5 (butonul lateral Înainte). Programul apasă W pentru elan timp de 350 ms, apoi menține W, alternează A/D și virează sincron. La fiecare 128 ms apasă Ctrl stânga timp de aproximativ 32 ms pentru duck. La eliberarea butonului ridică toate tastele simulate. Configurează W pentru înainte și Ctrl stânga pentru duck. Elimină orice comandă concurentă asociată cu Mouse5 în joc.
 
 Secvența are timpi ficși. Nu citește viteza sau contactul cu solul din joc. Dacă apeși ambele butoane, cel mai recent apăsat selectează modul.
+
+## Edge-jump local pe X11
+
+Rulează modulul separat, inclusiv în paralel cu strafe.py. Necesită o sesiune Linux X11, acces la tastatură și uinput, CS afișat pe tot monitorul și Space asociat cu saltul. Pe Debian/Ubuntu:
+
+    sudo apt install python3-mss python3-evdev
+    sudo modprobe uinput
+    ls /dev/input/by-id/*-event-kbd
+    sudo --preserve-env=DISPLAY,XAUTHORITY /usr/bin/python3 edge_jump.py /dev/input/by-id/NUME-event-kbd
+
+Înlocuiește NUME cu numele tastaturii. Eliberează asocierile din joc pentru F6 și F7 dacă sunt deja folosite.
+
+1. Stai cu puțin înaintea marginii, în punctul de desprindere dorit. Orientează camera astfel încât linia marginii să treacă prin centrul orizontal al imaginii, la 65% din înălțime măsurată de sus. Apasă F6 pentru a memora aspectul zonei de 96 × 48 pixeli din acel punct.
+2. Retrage-te și apropie-te din aceeași direcție, păstrând orientarea camerei. Ține F7 apăsat din timp. Când imaginea diferă clar de reper și apoi revine la el, aplicația apasă Space o dată. Eliberează și reapăsă F7 pentru o nouă încercare.
+3. Recalibrează cu F6 la schimbarea platformei, camerei sau rezoluției. Folosește --monitor 2 pentru al doilea monitor. Dacă saltul întârzie, memorează un punct puțin mai devreme. Un prag mai mic (de exemplu --threshold 8) cere o potrivire mai strictă. Ctrl+C închide modulul.
+
+Declanșarea folosește culorile de pe ecran. Texturile repetitive, o armă care acoperă reperul sau un traseu diferit pot declanșa saltul devreme ori îl pot rata. Reperul se păstrează în memorie doar până la închiderea programului.
