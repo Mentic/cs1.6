@@ -36,7 +36,10 @@ def movement(mode, elapsed, step):
     return keys, step if right else -step
 
 
-def run(mouse, keyboard, pointer, step):
+def run(mouse, keyboard, pointer, step, follow_mouse=False):
+    horizontal = 0
+    steering_key = None
+    last_turn = 0
     mode = None
     start = deadline = 0
     held = set()
@@ -45,9 +48,15 @@ def run(mouse, keyboard, pointer, step):
             timeout = None if mode is None else max(0, deadline - time.monotonic())
             if select([mouse], [], [], timeout)[0]:
                 for event in mouse.read():
+                    if follow_mouse and mode == e.BTN_SIDE and event.type == e.EV_REL:
+                        if event.code == e.REL_X:
+                            horizontal += event.value
+                        continue
                     if event.type != e.EV_KEY or event.code not in (e.BTN_SIDE, e.BTN_EXTRA):
                         continue
                     if event.value == 1:
+                        horizontal = 0
+                        steering_key = None
                         mode = event.code
                         start = deadline = time.monotonic()
                     elif event.value == 0 and event.code == mode:
@@ -55,7 +64,17 @@ def run(mouse, keyboard, pointer, step):
             now = time.monotonic()
             if mode is not None and now < deadline:
                 continue
-            keys, dx = movement(mode, now - start, step)
+            if follow_mouse and mode == e.BTN_SIDE:
+                if horizontal:
+                    steering_key = e.KEY_D if horizontal > 0 else e.KEY_A
+                    last_turn = now
+                elif now - last_turn >= 0.040:
+                    steering_key = None
+                keys = {steering_key} if steering_key is not None else set()
+                horizontal = 0
+                dx = 0
+            else:
+                keys, dx = movement(mode, now - start, step)
             if keys != held:
                 for key in held - keys:
                     keyboard.write(e.EV_KEY, key, 0)
@@ -77,6 +96,8 @@ def main():
     parser = argparse.ArgumentParser(description="Mouse4: strafe în aer. Mouse5: SGS.")
     parser.add_argument("mouse", help="Calea dispozitivului fizic al mouse-ului")
     parser.add_argument("--step", type=int, default=2, help="Pas mouse (implicit 2)")
+    parser.add_argument("--follow-mouse", action="store_true",
+                        help="Pe Mouse4, sincronizează A/D cu mouse-ul fizic")
     args = parser.parse_args()
     if args.step < 1:
         parser.error("--step trebuie să fie pozitiv")
@@ -87,7 +108,7 @@ def main():
             parser.error("Dispozitivul selectat nu are butoanele Mouse4 sau Mouse5")
         with UInput(keys, name="Strafe keyboard") as keyboard:
             with UInput(axes, name="Strafe mouse") as pointer:
-                run(mouse, keyboard, pointer, args.step)
+                run(mouse, keyboard, pointer, args.step, args.follow_mouse)
 
 
 if __name__ == "__main__":

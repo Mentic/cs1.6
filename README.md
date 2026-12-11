@@ -21,6 +21,10 @@ Din directorul proiectului, înlocuiește calea din exemplu cu intrarea propriul
 
 Poți adăuga opțiunea `--step 1` pentru viraje mai lente sau `--step 3` pentru viraje mai rapide. Scriptul are nevoie de acces la dispozitivul fizic și la /dev/uinput.
 
+## Long-jump cu viraje manuale
+
+Adaugă `--follow-mouse` la comanda obișnuită. Ia elan, sari, eliberează W și ține Mouse4 cât virezi. Mișcarea fizică spre stânga selectează A, iar cea spre dreapta selectează D. Tu alegi amplitudinea și ritmul fiecărui viraj. După aproximativ 40 ms de repaus orizontal sau la eliberarea Mouse4, aplicația eliberează tasta laterală. Modul presupune sensibilitate orizontală normală în joc.
+
 ## SGS pe Mouse5
 
 Pornește aceeași aplicație, intră pe server, orientează-te spre o porțiune liberă și ține apăsat Mouse5 (butonul lateral Înainte). Programul apasă W pentru elan timp de 350 ms, apoi menține W, alternează A/D și virează sincron. La fiecare 128 ms apasă Ctrl stânga timp de aproximativ 32 ms pentru duck. La eliberarea butonului ridică toate tastele simulate. Configurează W pentru înainte și Ctrl stânga pentru duck. Elimină orice comandă concurentă asociată cu Mouse5 în joc.
