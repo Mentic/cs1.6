@@ -5,6 +5,17 @@ from select import select
 from evdev import InputDevice, UInput, ecodes as e
 
 
+UPDATE_INTERVAL = 0.008
+TURN_TICKS = 16
+TURN_DURATION = UPDATE_INTERVAL * TURN_TICKS
+
+
+def air_turn_offset(tick, step):
+    progress = tick / TURN_TICKS
+    eased = progress * progress * (3 - 2 * progress)
+    return round(TURN_TICKS * step * eased)
+
+
 def movement(mode, elapsed, step):
     if mode is None:
         return set(), 0
@@ -12,12 +23,16 @@ def movement(mode, elapsed, step):
     if ground and elapsed < 0.35:
         return {e.KEY_W}, 0
     phase = elapsed - 0.35 if ground else elapsed
-    right = int(phase / 0.128) % 2 == 0
+    turn = int(phase / TURN_DURATION)
+    right = turn % 2 == 0
     keys = {e.KEY_D if right else e.KEY_A}
     if ground:
         keys.add(e.KEY_W)
         if phase % 0.128 < 0.032:
             keys.add(e.KEY_LEFTCTRL)
+    else:
+        tick = min(TURN_TICKS - 1, int((phase - turn * TURN_DURATION) / UPDATE_INTERVAL))
+        step = air_turn_offset(tick + 1, step) - air_turn_offset(tick, step)
     return keys, step if right else -step
 
 
@@ -51,7 +66,7 @@ def run(mouse, keyboard, pointer, step):
             if dx:
                 pointer.write(e.EV_REL, e.REL_X, dx)
                 pointer.syn()
-            deadline = now + 0.008
+            deadline = now + UPDATE_INTERVAL
     finally:
         for key in held:
             keyboard.write(e.EV_KEY, key, 0)
